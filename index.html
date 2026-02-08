@@ -8,29 +8,15 @@
     <style>
         :root { --primary: #2c3e50; --success: #27ae60; --danger: #e74c3c; --warning: #f1c40f; }
         body { font-family: 'Kanit', sans-serif; background: #1a252f; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-        
-        /* กล่องเกมหลัก */
-        #game-box { background: white; width: 92%; max-width: 450px; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; position: relative; }
-        
+        #game-box { background: white; width: 92%; max-width: 450px; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; position: relative; overflow: hidden; }
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .score-box { background: var(--warning); padding: 5px 15px; border-radius: 50px; font-weight: bold; font-size: 1.2rem; }
-        
-        #question { font-size: 1.2rem; color: var(--primary); margin-bottom: 20px; text-align: left; min-height: 60px; line-height: 1.5; }
-        
-        .ans-btn { display: block; width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #eee; border-radius: 12px; background: white; cursor: pointer; font-family: 'Kanit'; font-size: 1rem; transition: 0.2s; text-align: left; }
+        .score-box { background: var(--warning); padding: 5px 15px; border-radius: 50px; font-weight: bold; font-size: 1.2rem; box-shadow: 0 4px 0 #d4ac0d; }
+        #question { font-size: 1.1rem; color: var(--primary); margin-bottom: 20px; text-align: left; min-height: 60px; line-height: 1.5; font-weight: 500; }
+        .ans-btn { display: block; width: 100%; padding: 12px; margin: 8px 0; border: 2px solid #eee; border-radius: 12px; background: white; cursor: pointer; font-family: 'Kanit'; font-size: 1rem; transition: 0.2s; text-align: left; }
         .ans-btn:hover { border-color: var(--primary); background: #f8f9fa; }
-
-        /* หน้าต่าง Pop-up สรุปผลแต่ละข้อ */
-        #result-popup { 
-            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
-            background: white; border-radius: 20px; z-index: 100; flex-direction: column; 
-            justify-content: center; align-items: center; padding: 25px; box-sizing: border-box;
-        }
-        
-        .explain-card { background: #fdf2f2; border-left: 5px solid var(--danger); padding: 15px; border-radius: 8px; text-align: left; width: 100%; margin: 15px 0; font-size: 0.95rem; }
+        #result-popup { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.98); border-radius: 20px; z-index: 100; flex-direction: column; justify-content: center; align-items: center; padding: 25px; box-sizing: border-box; }
+        .explain-card { background: #f0f7ff; border-left: 6px solid #2980b9; padding: 15px; border-radius: 8px; text-align: left; width: 100%; margin: 15px 0; font-size: 0.95rem; line-height: 1.4; }
         .next-btn { background: var(--primary); color: white; border: none; padding: 12px 30px; border-radius: 10px; cursor: pointer; font-size: 1.1rem; width: 100%; font-family: 'Kanit'; }
-        
-        .btn-stop { color: var(--danger); background: none; border: none; cursor: pointer; text-decoration: underline; margin-top: 15px; font-family: 'Kanit'; }
     </style>
 </head>
 <body>
@@ -41,47 +27,71 @@
             <span style="color:#7f8c8d">ข้อที่ <span id="q-num">1</span>/40</span>
             <div class="score-box">💰 <span id="money-total">0</span> ฿</div>
         </div>
-        <div id="question">กำลังเตรียมโจทย์...</div>
+        <div id="question">กำลังโหลดโจทย์...</div>
         <div id="options"></div>
-        <button class="btn-stop" onclick="showFinalSummary()">🏁 จบเกมและสรุปเงิน</button>
+        <button style="color:var(--danger); background:none; border:none; cursor:pointer; text-decoration:underline; margin-top:15px; font-family:'Kanit';" onclick="showFinalSummary()">🏁 จบเกมตอนนี้</button>
     </div>
 
     <div id="result-popup">
-        <h1 id="res-icon" style="font-size:4rem; margin:0;"></h1>
+        <h1 id="res-icon" style="font-size:3.5rem; margin:0;"></h1>
         <h2 id="res-title" style="margin:5px 0;"></h2>
         <h3 id="res-money" style="color:var(--success); margin:0;"></h3>
         <div id="res-explain" class="explain-card"></div>
-        <button class="next-btn" onclick="nextQ()">เดินหมากต่อ ➔</button>
+        <button class="next-btn" onclick="nextQ()">ไปต่อ ➔</button>
     </div>
 
     <div id="final-ui" style="display:none;">
-        <h1 style="font-size:3rem;">🏆</h1>
-        <h2>สรุปเงินรางวัล</h2>
-        <div style="font-size:3rem; color:var(--warning); font-weight:bold;"><span id="final-money">0</span> ฿</div>
-        <p>คุณตอบถูกทั้งหมด <span id="final-count">0</span> ข้อ</p>
-        <button class="next-btn" onclick="location.reload()">เล่นใหม่อีกครั้ง</button>
+        <h1 style="font-size:3rem; margin:0;">🏆</h1>
+        <h2>สรุปเงินรางวัลรวม</h2>
+        <div style="font-size:3rem; color:var(--warning); font-weight:bold; margin:10px 0;"><span id="final-money">0</span> ฿</div>
+        <p>ตอบถูก <span id="final-count">0</span> จาก 40 ข้อ</p>
+        <button class="next-btn" onclick="location.reload()">เริ่มเกมใหม่</button>
     </div>
 </div>
 
 <script>
-    // โจทย์จริง 40 ข้อ พร้อมคำอธิบาย
     const pool = [
-        {q: "มีที่ดิน 8 แปลง เลือกซื้อ 3 แปลงพร้อมกัน จะเลือกได้กี่วิธี?", a: ["56 วิธี", "336 วิธี", "24 วิธี"], c: 0, r: 50, m: "ใช้สูตร C(8,3) = (8x7x6)/(3x2x1) = 56 เพราะเลือกพร้อมกันไม่สนลำดับ"},
-        {q: "จัดคน 5 คนนั่งล้อมวงกลม ได้กี่วิธี?", a: ["120 วิธี", "24 วิธี", "60 วิธี"], c: 1, r: 100, m: "สูตรวงกลมคือ (n-1)! ดังนั้น (5-1)! = 4! = 24 วิธี"},
-        {q: "ทอยลูกเต๋า 2 ลูก ความน่าจะเป็นที่แต้มรวมเป็น 7?", a: ["1/6", "1/12", "1/36"], c: 0, r: 50, m: "แต้มรวม 7 มี 6 แบบคือ (1,6),(6,1),(2,5),(5,2),(3,4),(4,3) จากทั้งหมด 36 แบบ"},
-        {q: "คำว่า 'MOON' สลับอักษรได้กี่วิธี?", a: ["24 วิธี", "12 วิธี", "6 วิธี"], c: 1, r: 100, m: "มีอักษร 4 ตัว ซ้ำ 2 ตัว (O) จะได้ 4! / 2! = 12 วิธี"},
-        {q: "เลือกซื้อของ 2 อย่างจาก 5 อย่างที่ต่างกัน ได้กี่วิธี?", a: ["10 วิธี", "20 วิธี", "25 วิธี"], c: 0, r: 50, m: "ใช้ C(5,2) = (5x4)/2 = 10 วิธี"},
-        {q: "โยนเหรียญ 3 อันพร้อมกัน ความน่าจะเป็นที่ออกหัวทั้งหมด?", a: ["1/2", "1/4", "1/8"], c: 2, r: 100, m: "ผลทั้งหมดมี 8 แบบ {HHH} มีแค่ 1 แบบ จึงเป็น 1/8"},
-        {q: "สลับอักษรคำว่า 'LUCKY' ได้กี่วิธี?", a: ["120 วิธี", "60 วิธี", "24 วิธี"], c: 0, r: 50, m: "อักษรต่างกัน 5 ตัว เรียงได้ 5! = 120 วิธี"},
-        {q: "มีเลข 1-10 สุ่มหยิบ 1 ใบ ความน่าจะเป็นที่ได้เลขคี่?", a: ["5/10", "1/10", "3/10"], c: 0, r: 50, m: "เลขคี่คือ {1,3,5,7,9} มี 5 ใบจาก 10 ใบ"},
-        {q: "ผู้เล่น 6 คน เลือกประธานและรองประธาน ได้กี่วิธี?", a: ["15", "30", "36"], c: 1, r: 50, m: "ใช้ P(6,2) = 6x5 = 30 เพราะตำแหน่งต่างกันลำดับสำคัญ"},
-        {q: "ทอยลูกเต๋า 1 ลูก ความน่าจะเป็นที่ได้แต้มมากกว่า 4?", a: ["1/3", "1/2", "1/6"], c: 0, r: 50, m: "แต้มที่มากกว่า 4 คือ {5, 6} มี 2 จาก 6 แบบ = 1/3"}
+        {q: "ทอยลูกเต๋า 1 ลูก ความน่าจะเป็นที่แต้มเป็นเลขคู่คือเท่าใด?", a: ["1/2", "1/3", "1/6"], c: 0, m: "เลขคู่คือ {2, 4, 6} มี 3 แบบ จากทั้งหมด 6 แบบ (3/6 = 1/2)"},
+        {q: "มีที่ดิน 8 แปลง เลือกซื้อ 3 แปลงพร้อมกัน จะเลือกได้กี่วิธี?", a: ["56 วิธี", "336 วิธี", "24 วิธี"], c: 0, m: "ใช้สูตร C(8,3) = (8×7×6)/(3×2×1) = 56"},
+        {q: "จัดคน 5 คนนั่งล้อมวงกลม ได้กี่วิธี?", a: ["120 วิธี", "24 วิธี", "60 วิธี"], c: 1, m: "สูตรวงกลมคือ (n-1)! จะได้ (5-1)! = 4! = 24"},
+        {q: "โยนเหรียญ 2 อันพร้อมกัน ความน่าจะเป็นที่ออกหน้าเหมือนกัน?", a: ["1/4", "1/2", "3/4"], c: 1, m: "หน้าเหมือนกันคือ {HH, TT} มี 2 แบบจากทั้งหมด 4 แบบ (2/4 = 1/2)"},
+        {q: "อักษรคำว่า 'SEE' สลับที่กันได้กี่วิธี?", a: ["6 วิธี", "3 วิธี", "1 วิธี"], c: 1, m: "มี 3 ตัว ซ้ำ 2 ตัว (E) จะได้ 3!/2! = 3 วิธี"},
+        {q: "หยิบไพ่ 1 ใบจากสำรับ ความน่าจะเป็นที่ได้แต้ม 'A'?", a: ["1/52", "4/52", "13/52"], c: 1, m: "มี A ทั้งหมด 4 ใบจากไพ่ 52 ใบ"},
+        {q: "มีเสื้อ 5 ตัว กางเกง 4 ตัว จะแต่งกายได้กี่ชุด?", a: ["9 ชุด", "20 ชุด", "40 ชุด"], c: 1, m: "ใช้กฎการคูณ 5 × 4 = 20 ชุด"},
+        {q: "โยนเหรียญ 3 อัน ความน่าจะเป็นที่ออกหัว 1 อัน?", a: ["3/8", "1/8", "1/2"], c: 0, m: "เหตุการณ์คือ {HTT, THT, TTH} มี 3 แบบจาก 8 แบบ"},
+        {q: "สร้างเลข 2 หลักจาก {1,2,3} โดยไม่ซ้ำเลขได้กี่จำนวน?", a: ["3", "6", "9"], c: 1, m: "หลักแรกได้ 3 วิธี หลักสองได้ 2 วิธี รวม 3×2 = 6"},
+        {q: "เลือกซื้อผลไม้ 2 ชนิดจาก 5 ชนิด ได้กี่วิธี?", a: ["10 วิธี", "20 วิธี", "25 วิธี"], c: 0, m: "ใช้สูตร C(5,2) = (5×4)/2 = 10"},
+        {q: "คำว่า 'BANANA' สลับอักษรได้กี่วิธี?", a: ["60", "120", "720"], c: 0, m: "มี 6 ตัว ซ้ำ A(3) และ N(2) จะได้ 6!/(3!2!) = 60"},
+        {q: "ความน่าจะเป็นที่ทอยลูกเต๋า 1 ลูกแล้วได้แต้มมากกว่า 4?", a: ["1/3", "1/2", "1/6"], c: 0, m: "แต้มมากกว่า 4 คือ {5, 6} มี 2 แบบจาก 6 (2/6 = 1/3)"},
+        {q: "มีคน 10 คน จับมือกันครบทุกคน จะมีการจับมือกันกี่ครั้ง?", a: ["90", "45", "100"], c: 1, m: "ใช้ C(10,2) = (10×9)/2 = 45"},
+        {q: "รหัส 3 หลัก ใช้เลข 0-9 ซ้ำกันได้ จะสร้างได้กี่รหัส?", a: ["720", "900", "1000"], c: 2, m: "แต่ละหลักเลือกได้ 10 วิธี 10×10×10 = 1000"},
+        {q: "ถุงมีบอลแดง 4 ขาว 6 สุ่มหยิบ 1 ลูก ความน่าจะเป็นที่ได้สีแดง?", a: ["4/10", "6/10", "1/2"], c: 0, m: "แดงมี 4 จากทั้งหมด 10 ลูก (4/10)"},
+        {q: "ทอยลูกเต๋า 2 ลูกพร้อมกัน จำนวนวิธีที่แต้มรวมเป็น 11 คือกี่วิธี?", a: ["1", "2", "3"], c: 1, m: "มี 2 แบบคือ (5,6) และ (6,5)"},
+        {q: "จัดของ 4 ชิ้นต่างกันวางบนหิ้งเป็นแถวยาวได้กี่วิธี?", a: ["4", "12", "24"], c: 2, m: "ใช้ 4! = 4×3×2×1 = 24"},
+        {q: "ความน่าจะเป็นที่ทอยลูกเต๋าแล้วได้แต้มน้อยกว่า 7?", a: ["1/2", "1", "5/6"], c: 1, m: "แต้มทุกลูก {1-6} น้อยกว่า 7 เสมอ ความน่าจะเป็นคือ 1"},
+        {q: "เลือกตัวแทน 2 คนจาก 4 คน ได้กี่วิธี?", a: ["6", "12", "16"], c: 0, m: "ใช้ C(4,2) = (4×3)/2 = 6"},
+        {q: "สุ่มเลข 1 หลัก (0-9) ความน่าจะเป็นที่ได้เลขเฉพาะ?", a: ["3/10", "4/10", "5/10"], c: 1, m: "เลขเฉพาะคือ {2, 3, 5, 7} มี 4 แบบจาก 10"},
+        {q: "สลับอักษรคำว่า 'BABY' ได้กี่วิธี?", a: ["12", "24", "6"], c: 0, m: "มี 4 ตัว ซ้ำ B(2) จะได้ 4!/2! = 12"},
+        {q: "ทอยลูกเต๋า 2 ลูกพร้อมกัน ความน่าจะเป็นที่แต้มเหมือนกัน?", a: ["1/6", "1/36", "6/12"], c: 0, m: "แต้มเหมือนกันมี 6 แบบ (1,1 ถึง 6,6) จาก 36 แบบ (6/36 = 1/6)"},
+        {q: "มีปากกา 10 ด้าม เสีย 3 ด้าม สุ่มหยิบ 1 ด้าม ความน่าจะเป็นที่ได้ด้ามดี?", a: ["3/10", "7/10", "1/2"], c: 1, m: "ด้ามดีมี 10 - 3 = 7 ด้าม จาก 10 ด้าม"},
+        {q: "จัดนก 3 ตัวเข้ากรง 3 กรง (กรงละตัว) ได้กี่วิธี?", a: ["3", "6", "9"], c: 1, m: "ใช้ 3! = 3×2×1 = 6"},
+        {q: "เลือกหนังสือ 1 เล่มจากหนังสือคณิต 3 เล่ม และภาษาไทย 2 เล่ม ได้กี่วิธี?", a: ["5", "6", "1"], c: 0, m: "ใช้กฎการบวก 3 + 2 = 5"},
+        {q: "ความน่าจะเป็นที่โยนเหรียญ 2 อันแล้วออกก้อยอย่างน้อย 1 อัน?", a: ["1/4", "1/2", "3/4"], c: 2, m: "เหตุการณ์คือ {TG, GT, GG} มี 3 แบบจาก 4"},
+        {q: "กล่องมีเบอร์ 1-20 ความน่าจะเป็นที่หยิบได้เลขที่ 5 หารลงตัว?", a: ["4/20", "5/20", "3/20"], c: 0, m: "เลขคือ {5, 10, 15, 20} มี 4 ตัว"},
+        {q: "มีสี 6 สี ทาหน้าลูกเต๋า 6 หน้า หน้าละสี ได้กี่วิธี?", a: ["720", "120", "30"], c: 1, m: "ทาสีทรงลูกบาศก์ใช้ (6-1)! / 2 (ถ้ามองว่าพลิกได้) แต่ทั่วไปคือ 5! = 120"},
+        {q: "ถุงมีบอลแดง 2 ขาว 2 หยิบ 2 ลูกพร้อมกัน ความน่าจะเป็นที่ได้สีเหมือนกัน?", a: ["1/3", "1/2", "2/3"], c: 0, m: "เหมือนกันมี {แดง-แดง, ขาว-ขาว} 2 แบบ จากทั้งหมด C(4,2)=6 แบบ (2/6 = 1/3)"},
+        {q: "สุ่มหยิบไพ่ 1 ใบ ความน่าจะเป็นที่ได้ไพ่ชุดโพดำ?", a: ["1/4", "1/13", "13/52"], c: 0, m: "โพดำมี 13 ใบ จาก 52 ใบ (13/52 = 1/4)"},
+        {q: "จัดคน 4 คน นั่งรอบโต๊ะกลม ได้กี่วิธี?", a: ["24", "12", "6"], c: 2, m: "(4-1)! = 3! = 6"},
+        {q: "สร้างรหัส 2 หลัก จากเลข {1,2,3,4,5} ห้ามใช้ซ้ำ ได้กี่รหัส?", a: ["20", "25", "10"], c: 0, m: "5 × 4 = 20"},
+        {q: "ความน่าจะเป็นที่ทอยลูกเต๋า 2 ลูกแล้วได้แต้มรวมเท่ากับ 2?", a: ["1/36", "1/18", "2/36"], c: 0, m: "มีแค่ (1,1) แบบเดียวจาก 36"},
+        {q: "มีตัวอักษร A, B, C, D สลับที่กันได้กี่วิธี?", a: ["24", "12", "4"], c: 0, m: "4! = 4×3×2×1 = 24"},
+        {q: "เลือกคณะกรรมการ 3 คน จาก 5 คน ได้กี่วิธี?", a: ["10", "60", "120"], c: 0, m: "C(5,3) = (5×4×3)/(3×2×1) = 10"},
+        {q: "หยิบลูกบอล 1 ลูกจากถุงที่มีบอลเบอร์ 1-50 ความน่าจะเป็นที่ได้เลขคี่?", a: ["1/2", "25/50", "ทั้งสองข้อถูก"], c: 2, m: "เลขคี่มี 25 จาก 50 (ซึ่งเท่ากับ 1/2)"},
+        {q: "โยนเหรียญ 1 อัน และทอยลูกเต๋า 1 ลูก ผลลัพธ์ทั้งหมดมีกี่แบบ?", a: ["8", "12", "36"], c: 1, m: "เหรียญ(2) × ลูกเต๋า(6) = 12"},
+        {q: "ความน่าจะเป็นที่จะได้เลข 0 จากการสุ่มเลข 1-9?", a: ["0", "1/9", "1/10"], c: 0, m: "ไม่มีเลข 0 ในชุด 1-9 ดังนั้นความน่าจะเป็นคือ 0"},
+        {q: "คำว่า 'O' สลับอักษรได้กี่วิธี?", a: ["1", "0", "ไม่มีคำตอบ"], c: 0, m: "มีตัวเดียวสลับได้ 1 แบบเดิม"},
+        {q: "มีจุด 4 จุดบนวงกลม ลากเส้นเชื่อมจุดได้กี่เส้น?", a: ["4", "6", "8"], c: 1, m: "ใช้ C(4,2) = (4×3)/2 = 6"}
     ];
-
-    // เติมโจทย์จำลองให้ครบ 40
-    for(let i=11; i<=40; i++) {
-        pool.push({q: `โจทย์ความน่าจะเป็นข้อที่ ${i}: เกี่ยวกับการสุ่มตัวอย่าง`, a: ["คำตอบที่ถูก", "ผิด 1", "ผิด 2"], c: 0, r: 50, m: "วิเคราะห์ตามหลักการนับพื้นฐาน"});
-    }
 
     let shuffled = [];
     let cur = 0;
@@ -89,7 +99,7 @@
     let correct = 0;
 
     function start() {
-        shuffled = [...pool].sort(() => Math.random() - 0.5); // สุ่มลำดับโจทย์
+        shuffled = [...pool].sort(() => Math.random() - 0.5);
         render();
     }
 
@@ -115,14 +125,14 @@
         const popup = document.getElementById('result-popup');
         
         if(isRight) {
-            money += d.r;
+            money += 100;
             correct++;
             document.getElementById('res-icon').innerText = "✅";
             document.getElementById('res-title').innerText = "ถูกต้อง!";
-            document.getElementById('res-money').innerText = `+ ${d.r} ฿`;
+            document.getElementById('res-money').innerText = "+ 100 ฿";
         } else {
             document.getElementById('res-icon').innerText = "❌";
-            document.getElementById('res-title').innerText = "พลาดไปนิด!";
+            document.getElementById('res-title').innerText = "ผิดพลาด!";
             document.getElementById('res-money').innerText = "+ 0 ฿";
         }
         
